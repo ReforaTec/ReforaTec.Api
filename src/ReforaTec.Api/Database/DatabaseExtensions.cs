@@ -12,6 +12,11 @@ internal static class DatabaseExtensions
         internal IServiceCollection AddPostgresDbContext(IConfiguration configuration)
         {
             var rawConnectionString = configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(rawConnectionString))
+            {
+                throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+            }
+
             var connectionString = NormalizePostgresConnectionString(rawConnectionString);
 
             services.AddDbContext<AppDbContext>(options =>
