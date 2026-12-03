@@ -12,8 +12,8 @@ using ReforaTec.Api.Database;
 namespace ReforaTec.Api.Database.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261203172335_IncreaseMeasurementPhotoUrlMaxLength")]
-    partial class IncreaseMeasurementPhotoUrlMaxLength
+    [Migration("20261203210448_InitialSchema")]
+    partial class InitialSchema
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
