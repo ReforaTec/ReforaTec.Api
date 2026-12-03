@@ -11,7 +11,10 @@ internal static class LocalStorageExtensions
         {
             var localStorageSection = configuration.GetSection(LocalStorageOptions.SectionName);
 
-            services.Configure<LocalStorageOptions>(localStorageSection);
+            services.AddOptions<LocalStorageOptions>()
+                .Bind(localStorageSection)
+                .Validate(HasValidBaseUrl, "LocalStorage:BaseUrl is required.")
+                .ValidateOnStart();
             services.AddScoped<IFileStorageService, LocalStorageService>();
 
             return services;
@@ -37,4 +40,7 @@ internal static class LocalStorageExtensions
             return app;
         }
     }
+
+    private static bool HasValidBaseUrl(LocalStorageOptions options) =>
+        !string.IsNullOrWhiteSpace(options.BaseUrl);
 }
