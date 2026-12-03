@@ -17,11 +17,11 @@ internal static class CorsExtensions
                 {
                     var allowedOrigins = corsOptions.AllowedOrigins;
 
-                    if (allowedOrigins.Length == 0 || allowedOrigins.Contains("*"))
+                    if (allowedOrigins.Contains("*"))
                     {
                         policy.AllowAnyOrigin();
                     }
-                    else
+                    else if (allowedOrigins.Length > 0)
                     {
                         policy.WithOrigins(allowedOrigins);
                     }
