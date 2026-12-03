@@ -15,7 +15,10 @@ internal static class JwtAuthenticationExtensions
         var jwtSection = configuration.GetSection(JwtOptions.SectionName);
         var jwtOptions = jwtSection.Get<JwtOptions>()!;
 
-        services.Configure<JwtOptions>(jwtSection);
+        services.AddOptions<JwtOptions>()
+            .Bind(jwtSection)
+            .Validate(HasValidSecretKey, "Jwt:SecretKey is required and must be at least 32 bytes for HMAC-SHA256.")
+            .ValidateOnStart();
         services.AddSingleton<IJwtService, TTokenService>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -30,6 +33,10 @@ internal static class JwtAuthenticationExtensions
 
         return services;
     }
+
+    private static bool HasValidSecretKey(JwtOptions options) =>
+        !string.IsNullOrWhiteSpace(options.SecretKey) &&
+        Encoding.UTF8.GetByteCount(options.SecretKey) >= 32;
 
     private static TokenValidationParameters CreateTokenValidationParameters(JwtOptions jwtOptions)
     {
