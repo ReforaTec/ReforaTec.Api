@@ -1,5 +1,6 @@
 using ErrorOr;
 using Microsoft.EntityFrameworkCore;
+using ReforaTec.Api.Common.Helpers;
 using ReforaTec.Api.Database;
 using ReforaTec.Api.Entities;
 using ReforaTec.Api.Entities.Enums;
@@ -37,6 +38,7 @@ internal static class Handler
             TreeId = treeId,
             UserId = loggedUser.UserId,
             HeightCentimeters = request.HeightCentimeters,
+            PhotoUrl = request.PhotoUrl?.ToSanitizedOrNull(),
             DeviceCapturedAt = request.DeviceCapturedAt.UtcDateTime
         };
 
@@ -47,6 +49,7 @@ internal static class Handler
             Id: measurement.Id,
             TreeId: treeId,
             HeightCentimeters: measurement.HeightCentimeters,
+            PhotoUrl: measurement.PhotoUrl,
             DeviceCapturedAt: measurement.DeviceCapturedAt,
             CreatedAt: measurement.CreatedAt);
     }

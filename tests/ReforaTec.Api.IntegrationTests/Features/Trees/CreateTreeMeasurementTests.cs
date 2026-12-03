@@ -95,6 +95,48 @@ public sealed class CreateTreeMeasurementTests(ReforaTecWebApplicationFactory fa
         await response.ShouldBeValidationProblemAsync(nameof(Request.DeviceCapturedAt));
     }
 
+    [Theory]
+    [InlineData("not-a-url")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("/relative/path.jpg")]
+    public async Task CreateTreeMeasurement_WhenPhotoUrlIsInvalid_ShouldReturnBadRequest(string invalidPhotoUrl)
+    {
+        // Arrange
+        var inspector = await CreateUserAsync(role: UserRole.Inspector);
+        Authenticate(inspector);
+        var tree = await CreateTreeAsync();
+        var request = new Request(
+            HeightCentimeters: 150.0m,
+            DeviceCapturedAt: DateTimeOffset.UtcNow,
+            PhotoUrl: invalidPhotoUrl);
+
+        // Act
+        var response = await Client.PostAsJsonAsync(ApiRoutes.Trees.Measurements(tree.Id), request);
+
+        // Assert
+        await response.ShouldBeValidationProblemAsync(nameof(Request.PhotoUrl));
+    }
+
+    [Fact]
+    public async Task CreateTreeMeasurement_WhenPhotoUrlExceedsMaxLength_ShouldReturnBadRequest()
+    {
+        // Arrange
+        var inspector = await CreateUserAsync(role: UserRole.Inspector);
+        Authenticate(inspector);
+        var tree = await CreateTreeAsync();
+        var tooLongUrl = $"https://api.reforatec.org/media/{new string('a', 2048)}.jpg";
+        var request = new Request(
+            HeightCentimeters: 150.0m,
+            DeviceCapturedAt: DateTimeOffset.UtcNow,
+            PhotoUrl: tooLongUrl);
+
+        // Act
+        var response = await Client.PostAsJsonAsync(ApiRoutes.Trees.Measurements(tree.Id), request);
+
+        // Assert
+        await response.ShouldBeValidationProblemAsync(nameof(Request.PhotoUrl));
+    }
+
     // --- 3. Business Errors ---
     [Fact]
     public async Task CreateTreeMeasurement_WhenTreeDoesNotExist_ShouldReturnNotFound()
@@ -141,5 +183,33 @@ public sealed class CreateTreeMeasurementTests(ReforaTecWebApplicationFactory fa
         var appDbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var measurementCount = await appDbContext.Measurements.CountAsync(measurement => measurement.TreeId == tree.Id);
         measurementCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task CreateTreeMeasurement_WithPhotoUrl_ShouldPersistPhotoUrl()
+    {
+        // Arrange
+        var inspector = await CreateUserAsync(role: UserRole.Inspector);
+        Authenticate(inspector);
+        var tree = await CreateTreeAsync();
+        const string expectedPhotoUrl = "https://api.reforatec.org/media/trees/1/measurements/sample.jpg";
+        var request = new Request(
+            HeightCentimeters: 175.25m,
+            DeviceCapturedAt: DateTimeOffset.UtcNow.AddMinutes(-1),
+            PhotoUrl: expectedPhotoUrl);
+
+        // Act
+        var response = await Client.PostAsJsonAsync(ApiRoutes.Trees.Measurements(tree.Id), request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var payload = await response.Content.ReadFromJsonAsync<Response>();
+        payload.Should().NotBeNull();
+        payload.PhotoUrl.Should().Be(expectedPhotoUrl);
+
+        var persisted = await QueryDbAsync(db =>
+            db.Measurements.FirstOrDefaultAsync(measurement => measurement.Id == payload.Id));
+        persisted.Should().NotBeNull();
+        persisted.PhotoUrl.Should().Be(expectedPhotoUrl);
     }
 }
