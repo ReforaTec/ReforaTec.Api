@@ -12,7 +12,7 @@ internal sealed class MeasurementConfiguration : IEntityTypeConfiguration<Measur
             .HasPrecision(7, 2);
 
         builder.Property(measurement => measurement.PhotoUrl)
-            .HasMaxLength(300);
+            .HasMaxLength(2048);
 
         builder.HasIndex(measurement => measurement.TenantId);
         builder.HasIndex(measurement => measurement.TreeId);

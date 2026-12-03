@@ -386,8 +386,8 @@ namespace ReforaTec.Api.Database.Migrations
                         .HasColumnName("modified_at");
 
                     b.Property<string>("PhotoUrl")
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
                         .HasColumnName("photo_url");
 
                     b.Property<int>("TenantId")
