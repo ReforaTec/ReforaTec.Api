@@ -37,6 +37,7 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseLocalStorage();
 
@@ -51,7 +52,6 @@ if (app.Environment.IsDevelopment())
     await app.SeedDevelopmentDataAsync();
 }
 
-app.UseHttpsRedirection();
 app.UseCors();
 app.UseRateLimiter();
 app.UseDefaultRequestLocalization();
